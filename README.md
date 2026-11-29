@@ -16,20 +16,76 @@ No runtime dependencies, model downloads, API keys, or training are required by 
 
 ## Install
 
-Clone this repository:
+### Preview the prepared plugin locally
+
+Clone this repository or extract the package, then run these commands from its root.
+
+Validate both manifests:
 
 ```sh
-git clone https://github.com/ytang07/storyscope-skill.git
+claude plugin validate .claude-plugin/plugin.json --strict
+claude plugin validate .claude-plugin/marketplace.json --strict
 ```
 
-Copy the entire `storyscope/` directory into your agent's supported skills directory. For Claude Code, a project-local installation is:
+Try the plugin without installing it or changing your settings:
+
+```sh
+claude --plugin-dir .
+```
+
+Inside that session, invoke:
+
+```text
+/storyscope:storyscope
+```
+
+To test the full local marketplace installation instead:
+
+```sh
+claude plugin marketplace add .
+claude plugin install storyscope@ytang07-storyscope
+claude plugin list
+claude plugin details storyscope
+```
+
+Start a new session and use `/storyscope:storyscope`. To remove this local test installation and marketplace:
+
+```sh
+claude plugin marketplace remove ytang07-storyscope
+```
+
+### Install through GitHub
+
+In your terminal:
+
+```sh
+claude plugin marketplace add ytang07/storyscope-skill
+claude plugin install storyscope@ytang07-storyscope
+```
+
+Start a new Claude Code session and invoke `/storyscope:storyscope`.
+
+This is a self-hosted marketplace, not a listing in Anthropic's directory. Publishing the repository does not submit the plugin to that directory.
+
+### Install the skill without a plugin
+
+From a checkout or extracted package containing this layout, copy the whole skill folder. For all your Claude Code projects:
+
+```sh
+mkdir -p ~/.claude/skills
+cp -R skills/storyscope ~/.claude/skills/storyscope
+```
+
+Or, from your target project's root, use its project-local skills directory (replace the source path with your extracted package's location):
 
 ```sh
 mkdir -p .claude/skills
-cp -R storyscope-skill/storyscope .claude/skills/storyscope
+cp -R /path/to/storyscope-skill/skills/storyscope .claude/skills/storyscope
 ```
 
-Other skill-capable agents may use a different directory. Keep `SKILL.md` and `references/` together. If your agent does not support skills, give it `storyscope/SKILL.md` and the referenced documents as context.
+Start a new session and invoke `/storyscope`. Choose either standalone or plugin installation to avoid duplicate skill entries. If a `storyscope` destination already exists, back it up before replacing it; don't nest a new copy inside it.
+
+Other skill-capable agents may use a different directory. Keep `SKILL.md` and `references/` together. If your agent does not support skills, give it `skills/storyscope/SKILL.md` and the referenced documents as context.
 
 ## Use
 
@@ -63,11 +119,13 @@ Modes: `analyze` (default), `compare`, `revise`, and `research`. With no story s
 
 | File | Purpose |
 | --- | --- |
-| `storyscope/SKILL.md` | Workflow, safeguards, and output contract |
-| `storyscope/references/narrative-map.md` | Structured narrative map |
-| `storyscope/references/core-features.md` | 30-axis rubric and scoring domains |
-| `storyscope/references/example.md` | Original synthetic miniature and selected assessments |
-| `storyscope/references/research-notes.md` | Research protocol, paper results, and reproduction caveats |
+| `.claude-plugin/plugin.json` | Plugin identity, version, and license |
+| `.claude-plugin/marketplace.json` | Self-hosted catalog pointing to this repository's root |
+| `skills/storyscope/SKILL.md` | Workflow, safeguards, and output contract |
+| `skills/storyscope/references/narrative-map.md` | Structured narrative map |
+| `skills/storyscope/references/core-features.md` | 30-axis rubric and scoring domains |
+| `skills/storyscope/references/example.md` | Original synthetic miniature and selected assessments |
+| `skills/storyscope/references/research-notes.md` | Research protocol, paper results, and reproduction caveats |
 
 The worked example intentionally shows a selected profile, not a complete 30-feature assessment. Feature IDs and intermediate scale anchors are local adaptations, not guaranteed compatible with the authors' released encoding.
 

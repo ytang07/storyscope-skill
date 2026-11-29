@@ -1,0 +1,10 @@
+{
+  "name": "storyscope",
+  "version": "1.0.0",
+  "description": "Evidence-backed fiction analysis, draft comparison, and requested structural revision using the StoryScope framework.",
+  "author": { "name": "ytang07" },
+  "homepage": "https://github.com/ytang07/storyscope-skill#readme",
+  "repository": "https://github.com/ytang07/storyscope-skill",
+  "license": "Apache-2.0",
+  "keywords": ["fiction", "narrative-analysis", "writing", "storyscope"]
+}

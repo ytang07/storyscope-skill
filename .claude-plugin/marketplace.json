@@ -1,0 +1,12 @@
+{
+  "name": "ytang07-storyscope",
+  "description": "Independent StoryScope-inspired narrative analysis skill.",
+  "owner": { "name": "ytang07" },
+  "plugins": [
+    {
+      "name": "storyscope",
+      "source": "./",
+      "description": "Evidence-backed fiction analysis, draft comparison, and requested structural revision."
+    }
+  ]
+}

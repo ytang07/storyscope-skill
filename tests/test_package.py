@@ -1,14 +1,50 @@
 """Static integrity checks; these do not validate analysis quality."""
 
+import json
 import re
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "storyscope"
+SKILL = ROOT / "skills" / "storyscope"
 
 
 class PackageTests(unittest.TestCase):
+    def test_plugin_manifest(self):
+        plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
+        self.assertEqual(plugin["name"], "storyscope")
+        self.assertRegex(plugin["version"], r"^\d+\.\d+\.\d+$")
+        self.assertEqual(plugin["license"], "Apache-2.0")
+        self.assertTrue(plugin["description"])
+        self.assertTrue(plugin["author"]["name"])
+
+    def test_marketplace_resolves_plugin(self):
+        marketplace = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
+        self.assertEqual(marketplace["name"], "ytang07-storyscope")
+        self.assertTrue(marketplace["owner"]["name"])
+        self.assertEqual(len(marketplace["plugins"]), 1)
+        entry = marketplace["plugins"][0]
+        self.assertEqual(entry["source"], "./")
+        source = (ROOT / entry["source"]).resolve()
+        self.assertEqual(source, ROOT)
+        plugin = json.loads((source / ".claude-plugin/plugin.json").read_text())
+        self.assertEqual(entry["name"], plugin["name"])
+        self.assertTrue((source / "skills/storyscope/SKILL.md").is_file())
+
+    def test_one_skill_in_standard_layout(self):
+        skills = sorted(path.parent.name for path in (ROOT / "skills").glob("*/SKILL.md"))
+        self.assertEqual(skills, ["storyscope"])
+        self.assertFalse((ROOT / "storyscope").exists())
+
+    def test_documented_installation_names_match(self):
+        readme = (ROOT / "README.md").read_text()
+        self.assertIn("storyscope@ytang07-storyscope", readme)
+        self.assertIn("/storyscope:storyscope", readme)
+        self.assertIn("cp -R skills/storyscope ~/.claude/skills/storyscope", readme)
+        self.assertIn("### Install through GitHub", readme)
+        self.assertNotIn("after this version is published", readme)
+        self.assertNotIn("storyscope-skill/storyscope", readme)
+
     def test_skill_metadata(self):
         text = (SKILL / "SKILL.md").read_text()
         self.assertTrue(text.startswith("---\nname: storyscope\n"))
